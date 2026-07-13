@@ -4,8 +4,8 @@ import { CheckInPill } from '../components/CheckInPill'
 import { ProgressRing } from '../components/ProgressRing'
 import { todayISO } from '../lib/date'
 
-function encouragement(percent: number, total: number): string {
-  if (total === 0) return 'Add a habit to get started.'
+function encouragement(percent: number, total: number, hasAnyHabits: boolean): string {
+  if (total === 0) return hasAnyHabits ? 'All habits are archived right now.' : 'Add a habit to get started.'
   if (percent >= 1) return 'All done for today — nice work.'
   if (percent >= 0.5) return 'Building momentum today.'
   if (percent > 0) return 'Steady — keep going.'
@@ -33,7 +33,7 @@ export function TodayScreen({ habits, systems }: { habits: Habit[]; systems: Sys
     <section>
       <div className="mb-6 flex flex-col items-center gap-2">
         <ProgressRing percent={percent} label="today" />
-        <p className="text-sm text-muted">{encouragement(percent, activeHabits.length)}</p>
+        <p className="text-sm text-muted">{encouragement(percent, activeHabits.length, habits.length > 0)}</p>
       </div>
 
       {systems.map((system) => {
@@ -63,7 +63,11 @@ export function TodayScreen({ habits, systems }: { habits: Habit[]; systems: Sys
       )}
 
       {activeHabits.length === 0 && (
-        <p className="text-center text-muted">No active habits yet — add some in Manage.</p>
+        <p className="text-center text-muted">
+          {habits.length > 0
+            ? 'Every habit is archived — unarchive one in Manage, or add a new one.'
+            : 'No habits yet — add some in Manage.'}
+        </p>
       )}
     </section>
   )

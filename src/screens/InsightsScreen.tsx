@@ -43,7 +43,7 @@ export function InsightsScreen({ habits }: { habits: Habit[] }) {
         <p className="text-sm text-muted">
           {digest.completionRate !== null
             ? `${Math.round(digest.completionRate * 100)}% of check-ins completed (${digest.completedCount}/${digest.totalCount})`
-            : 'No check-ins yet this week.'}
+            : 'Nothing logged yet this week — check in on a habit to see it show up here.'}
         </p>
         {digest.avgMood !== null && <p className="text-sm text-muted">Average mood: {digest.avgMood.toFixed(1)} / 5</p>}
         {best !== null && <p className="text-sm text-muted">Best day: {WEEKDAY_NAMES[best]}</p>}

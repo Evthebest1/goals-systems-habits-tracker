@@ -51,3 +51,7 @@ export async function updateHabit(id: string, patch: Partial<Omit<Habit, 'id' | 
 export async function archiveHabit(id: string): Promise<Habit> {
   return updateHabit(id, { archivedAt: new Date().toISOString() })
 }
+
+export async function unarchiveHabit(id: string): Promise<Habit> {
+  return updateHabit(id, { archivedAt: null })
+}

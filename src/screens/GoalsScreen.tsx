@@ -9,7 +9,11 @@ export function GoalsScreen({ goals, systems, habits }: { goals: Goal[]; systems
   const [selectedId, setSelectedId] = useState<string | null>(null)
 
   if (activeGoals.length === 0) {
-    return <p className="text-center text-muted">No active goals yet — add one in Manage.</p>
+    return (
+      <p className="text-center text-muted">
+        No active goals yet — head to Manage to set your first one and link it to a system or habit.
+      </p>
+    )
   }
 
   return (

@@ -1,6 +1,7 @@
 import { useState } from 'react'
-import { archiveHabit, createHabit, deleteHabit, type Habit, type HabitFrequency, type System } from '../db'
+import { archiveHabit, createHabit, deleteHabit, unarchiveHabit, type Habit, type HabitFrequency, type System } from '../db'
 import { describeFrequency, WEEKDAY_LABELS } from '../lib/habit'
+import { fieldClass, primaryButtonClass, secondaryButtonClass, cardClass } from '../lib/formStyles'
 
 export function HabitsPanel({
   habits,
@@ -37,10 +38,16 @@ export function HabitsPanel({
 
   return (
     <section>
-      <h2>Habits</h2>
-      <form onSubmit={handleCreate} className="flex flex-wrap gap-2 mb-4">
-        <input placeholder="Name" value={name} onChange={(e) => setName(e.target.value)} required />
-        <select value={systemId} onChange={(e) => setSystemId(e.target.value)}>
+      <h2 className="mb-2">Habits</h2>
+      <form onSubmit={handleCreate} className="mb-4 flex flex-wrap items-center gap-2">
+        <input
+          placeholder="Name"
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+          required
+          className={fieldClass}
+        />
+        <select value={systemId} onChange={(e) => setSystemId(e.target.value)} className={fieldClass}>
           <option value="">Standalone (no system)</option>
           {systems.map((s) => (
             <option key={s.id} value={s.id}>
@@ -48,21 +55,23 @@ export function HabitsPanel({
             </option>
           ))}
         </select>
-        <select value={frequencyType} onChange={(e) => setFrequencyType(e.target.value as HabitFrequency['type'])}>
+        <select
+          value={frequencyType}
+          onChange={(e) => setFrequencyType(e.target.value as HabitFrequency['type'])}
+          className={fieldClass}
+        >
           <option value="daily">Daily</option>
           <option value="days">Specific days</option>
           <option value="count">X times/week</option>
         </select>
         {frequencyType === 'days' && (
-          <span>
+          <span className="flex flex-wrap gap-2 text-sm text-charcoal">
             {WEEKDAY_LABELS.map((label, i) => (
-              <label key={i} className="mr-1">
+              <label key={i} className="flex items-center gap-1">
                 <input
                   type="checkbox"
                   checked={days.includes(i)}
-                  onChange={(e) =>
-                    setDays(e.target.checked ? [...days, i] : days.filter((d) => d !== i))
-                  }
+                  onChange={(e) => setDays(e.target.checked ? [...days, i] : days.filter((d) => d !== i))}
                 />
                 {label}
               </label>
@@ -76,44 +85,69 @@ export function HabitsPanel({
             max={7}
             value={count}
             onChange={(e) => setCount(Number(e.target.value))}
+            className={`w-16 ${fieldClass}`}
           />
         )}
-        <button type="submit">Add habit</button>
+        <button type="submit" className={primaryButtonClass}>
+          Add habit
+        </button>
       </form>
 
-      <label>
+      <label className="flex items-center gap-1 text-sm text-muted">
         <input type="checkbox" checked={showArchived} onChange={(e) => setShowArchived(e.target.checked)} />
         Show archived
       </label>
 
-      <ul className="flex flex-col gap-4">
+      {visibleHabits.length === 0 && (
+        <p className="mt-4 text-center text-sm text-muted">
+          {showArchived ? 'No archived habits.' : 'No habits yet — add the first one above.'}
+        </p>
+      )}
+
+      <ul className="mt-4 flex flex-col gap-4">
         {visibleHabits.map((habit) => (
-          <li key={habit.id} className="border p-3">
-            <strong>{habit.name}</strong> — {describeFrequency(habit.frequency)}
-            {habit.archivedAt && ' — archived'}
-            <div>
-              <em>System:</em> {systems.find((s) => s.id === habit.systemId)?.name ?? 'standalone'}
+          <li key={habit.id} className={cardClass}>
+            <strong className="text-charcoal">{habit.name}</strong>{' '}
+            <span className="text-sm text-muted">— {describeFrequency(habit.frequency)}</span>
+            {habit.archivedAt && <span className="text-sm text-muted"> — archived</span>}
+            <div className="mt-1 text-sm text-muted">
+              System: {systems.find((s) => s.id === habit.systemId)?.name ?? 'standalone'}
             </div>
-            {!habit.archivedAt && (
+            <div className="mt-2 flex gap-2">
+              {habit.archivedAt ? (
+                <button
+                  type="button"
+                  onClick={async () => {
+                    await unarchiveHabit(habit.id)
+                    await onChange()
+                  }}
+                  className={secondaryButtonClass}
+                >
+                  Unarchive
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={async () => {
+                    await archiveHabit(habit.id)
+                    await onChange()
+                  }}
+                  className={secondaryButtonClass}
+                >
+                  Archive
+                </button>
+              )}
               <button
                 type="button"
                 onClick={async () => {
-                  await archiveHabit(habit.id)
+                  await deleteHabit(habit.id)
                   await onChange()
                 }}
+                className={secondaryButtonClass}
               >
-                Archive
+                Delete
               </button>
-            )}
-            <button
-              type="button"
-              onClick={async () => {
-                await deleteHabit(habit.id)
-                await onChange()
-              }}
-            >
-              Delete
-            </button>
+            </div>
           </li>
         ))}
       </ul>

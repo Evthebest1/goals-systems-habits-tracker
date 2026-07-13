@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { createSystem, deleteSystem, type Habit, type System, type SystemType } from '../db'
+import { fieldClass, primaryButtonClass, secondaryButtonClass, cardClass } from '../lib/formStyles'
 
 export function SystemsPanel({
   systems,
@@ -23,24 +24,39 @@ export function SystemsPanel({
 
   return (
     <section>
-      <h2>Systems</h2>
-      <form onSubmit={handleCreate} className="flex flex-wrap gap-2 mb-4">
-        <input placeholder="Name" value={name} onChange={(e) => setName(e.target.value)} required />
-        <select value={type} onChange={(e) => setType(e.target.value as SystemType)}>
+      <h2 className="mb-2">Systems</h2>
+      <form onSubmit={handleCreate} className="mb-4 flex flex-wrap gap-2">
+        <input
+          placeholder="Name"
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+          required
+          className={fieldClass}
+        />
+        <select value={type} onChange={(e) => setType(e.target.value as SystemType)} className={fieldClass}>
           <option value="collection">Collection (independent habits)</option>
           <option value="routine">Routine (sequential habits)</option>
         </select>
-        <button type="submit">Add system</button>
+        <button type="submit" className={primaryButtonClass}>
+          Add system
+        </button>
       </form>
+
+      {systems.length === 0 && (
+        <p className="text-center text-sm text-muted">
+          No systems yet — group a few habits together above once you've added them.
+        </p>
+      )}
 
       <ul className="flex flex-col gap-4">
         {systems.map((system) => (
-          <li key={system.id} className="border p-3">
-            <strong>{system.name}</strong> — {system.type}
-            <div>
-              <em>Habits:</em>{' '}
+          <li key={system.id} className={cardClass}>
+            <strong className="text-charcoal">{system.name}</strong>{' '}
+            <span className="text-sm text-muted">— {system.type}</span>
+            <div className="mt-1 text-sm text-muted">
+              Habits:{' '}
               {system.habitIds.length === 0
-                ? 'none yet'
+                ? 'not linked to any yet'
                 : system.habitIds.map((id) => habits.find((h) => h.id === id)?.name ?? id).join(', ')}
             </div>
             <button
@@ -49,6 +65,7 @@ export function SystemsPanel({
                 await deleteSystem(system.id)
                 await onChange()
               }}
+              className={`mt-2 ${secondaryButtonClass}`}
             >
               Delete
             </button>

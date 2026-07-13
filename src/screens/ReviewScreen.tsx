@@ -84,12 +84,21 @@ export function ReviewScreen({
 
   const days = daysSinceLastReview()
 
+  if (habits.length === 0) {
+    return (
+      <p className="text-center text-muted">
+        Add a few habits first — the AI review looks at how they're going and suggests changes once there's
+        something to reason about.
+      </p>
+    )
+  }
+
   return (
     <section className="flex flex-col gap-4">
       <div className="flex items-center justify-between gap-3">
         <p className="text-sm text-muted">
           {days === null
-            ? 'No review run yet.'
+            ? "No review run yet — you'll get one automatically within a week, or run it now."
             : `Last reviewed ${Math.floor(days)} day${Math.floor(days) === 1 ? '' : 's'} ago.`}
         </p>
         <button
@@ -104,7 +113,9 @@ export function ReviewScreen({
 
       {error && <p className="text-sm text-terracotta">{error}</p>}
 
-      {pending.length === 0 && !running && <p className="text-center text-muted">No pending proposals.</p>}
+      {pending.length === 0 && !running && (
+        <p className="text-center text-muted">Nothing pending — you're all caught up.</p>
+      )}
 
       <ul className="flex flex-col gap-3">
         {pending.map((p) => (

@@ -1,12 +1,13 @@
 import { useState } from 'react'
 import { listGoals, listHabits, listSystems } from './db'
 import { useAsyncList } from './hooks/useAsyncList'
-import { GoalsPanel } from './screens/GoalsPanel'
-import { SystemsPanel } from './screens/SystemsPanel'
-import { HabitsPanel } from './screens/HabitsPanel'
-import { TodayPanel } from './screens/TodayPanel'
+import { TodayScreen } from './screens/TodayScreen'
+import { GoalsScreen } from './screens/GoalsScreen'
+import { InsightsScreen } from './screens/InsightsScreen'
+import { ReviewScreen } from './screens/ReviewScreen'
+import { ManageScreen } from './screens/ManageScreen'
 
-const TABS = ['today', 'goals', 'systems', 'habits'] as const
+const TABS = ['today', 'goals', 'insights', 'review', 'manage'] as const
 type Tab = (typeof TABS)[number]
 
 function App() {
@@ -20,34 +21,44 @@ function App() {
   }
 
   if (goalsList.loading || systemsList.loading || habitsList.loading) {
-    return <p>Loading…</p>
+    return (
+      <main className="flex min-h-svh items-center justify-center bg-cream">
+        <p className="text-muted">Loading…</p>
+      </main>
+    )
   }
 
   return (
-    <main className="max-w-2xl mx-auto p-4">
-      <nav className="flex gap-2 mb-4">
+    <main className="min-h-svh bg-cream pb-24">
+      <div className="mx-auto max-w-xl px-4 pt-6">
+        {tab === 'today' && <TodayScreen habits={habitsList.items} systems={systemsList.items} />}
+        {tab === 'goals' && (
+          <GoalsScreen goals={goalsList.items} systems={systemsList.items} habits={habitsList.items} />
+        )}
+        {tab === 'insights' && <InsightsScreen />}
+        {tab === 'review' && <ReviewScreen />}
+        {tab === 'manage' && (
+          <ManageScreen
+            goals={goalsList.items}
+            systems={systemsList.items}
+            habits={habitsList.items}
+            onChange={refreshAll}
+          />
+        )}
+      </div>
+
+      <nav className="fixed inset-x-0 bottom-0 flex justify-around border-t border-sand bg-surface py-2">
         {TABS.map((t) => (
-          <button key={t} type="button" onClick={() => setTab(t)} disabled={tab === t}>
+          <button
+            key={t}
+            type="button"
+            onClick={() => setTab(t)}
+            className={`rounded-lg px-3 py-1 text-sm capitalize ${tab === t ? 'text-terracotta font-medium' : 'text-muted'}`}
+          >
             {t}
           </button>
         ))}
       </nav>
-
-      {tab === 'today' && <TodayPanel habits={habitsList.items} systems={systemsList.items} />}
-      {tab === 'goals' && (
-        <GoalsPanel
-          goals={goalsList.items}
-          systems={systemsList.items}
-          habits={habitsList.items}
-          onChange={refreshAll}
-        />
-      )}
-      {tab === 'systems' && (
-        <SystemsPanel systems={systemsList.items} habits={habitsList.items} onChange={refreshAll} />
-      )}
-      {tab === 'habits' && (
-        <HabitsPanel habits={habitsList.items} systems={systemsList.items} onChange={refreshAll} />
-      )}
     </main>
   )
 }

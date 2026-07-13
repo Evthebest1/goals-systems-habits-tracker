@@ -1,0 +1,13 @@
+{
+  "name": "Goals, Systems & Habits",
+  "short_name": "Habits",
+  "description": "A personal goals, systems, and habits tracker",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#FAF6F0",
+  "theme_color": "#C96F4A",
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}

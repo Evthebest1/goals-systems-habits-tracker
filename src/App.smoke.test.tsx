@@ -11,26 +11,32 @@ describe('App smoke test', () => {
   it('creates a system, a linked habit, and a goal, links them, and checks in', async () => {
     render(<App />)
 
-    // nav only renders once the initial loads finish
-    await waitFor(() => screen.getByRole('button', { name: 'systems' }))
+    await waitFor(() => screen.getByRole('navigation'))
+    const nav = screen.getByRole('navigation')
+    const subTabButton = (name: string) =>
+      screen.getAllByRole('button', { name }).find((el) => !nav.contains(el)) as HTMLElement
+
+    fireEvent.click(within(nav).getByRole('button', { name: 'manage' }))
 
     // --- create a system ---
-    fireEvent.click(screen.getByRole('button', { name: 'systems' }))
+    fireEvent.click(subTabButton('systems'))
     fireEvent.change(screen.getByPlaceholderText('Name'), { target: { value: 'Morning Routine' } })
     fireEvent.click(screen.getByRole('button', { name: 'Add system' }))
     await waitFor(() => expect(screen.getByText('Morning Routine')).toBeInTheDocument())
 
     // --- create a habit under that system ---
-    fireEvent.click(screen.getByRole('button', { name: 'habits' }))
+    fireEvent.click(subTabButton('habits'))
     fireEvent.change(screen.getByPlaceholderText('Name'), { target: { value: 'Meditate' } })
     const habitForm = screen.getByPlaceholderText('Name').closest('form') as HTMLFormElement
     const systemSelect = selectByOptionText(habitForm, 'Morning Routine')
-    fireEvent.change(systemSelect, { target: { value: (screen.getByText('Morning Routine', { selector: 'option' }) as HTMLOptionElement).value } })
+    fireEvent.change(systemSelect, {
+      target: { value: (within(habitForm).getByText('Morning Routine', { selector: 'option' }) as HTMLOptionElement).value },
+    })
     fireEvent.click(screen.getByRole('button', { name: 'Add habit' }))
     await waitFor(() => expect(screen.getByText(/Meditate/)).toBeInTheDocument())
 
     // --- create a goal ---
-    fireEvent.click(screen.getByRole('button', { name: 'goals' }))
+    fireEvent.click(subTabButton('goals'))
     fireEvent.change(screen.getByPlaceholderText('Title'), { target: { value: 'Build a calm mind' } })
     fireEvent.click(screen.getByRole('button', { name: 'Add goal' }))
     await waitFor(() => expect(screen.getByText('Build a calm mind')).toBeInTheDocument())
@@ -46,13 +52,16 @@ describe('App smoke test', () => {
     await waitFor(() => expect(within(goalItem).getByRole('button', { name: 'unlink' })).toBeInTheDocument())
 
     // --- check in on the habit today ---
-    fireEvent.click(screen.getByRole('button', { name: 'today' }))
+    fireEvent.click(within(nav).getByRole('button', { name: 'today' }))
     await waitFor(() => expect(screen.getByText(/Meditate/)).toBeInTheDocument())
     const habitRow = screen.getByText(/Meditate/).closest('li') as HTMLElement
-    fireEvent.click(within(habitRow).getByRole('checkbox'))
-    fireEvent.click(within(habitRow).getByRole('button', { name: 'Save check-in' }))
-    // a single day of a daily habit doesn't complete the current (in-progress) week yet,
-    // so the forgiving streak is still 0 — this just proves the check-in round-tripped.
-    await waitFor(() => expect(within(habitRow).getByRole('checkbox')).toBeChecked())
+    fireEvent.click(within(habitRow).getByRole('button', { name: /Mark Meditate done/i }))
+    await waitFor(() =>
+      expect(within(habitRow).getByRole('button', { name: /Mark Meditate not done/i })).toBeInTheDocument(),
+    )
+
+    // --- goal now shows on the Goals screen with a status ---
+    fireEvent.click(within(nav).getByRole('button', { name: 'goals' }))
+    await waitFor(() => expect(screen.getByText('Build a calm mind')).toBeInTheDocument())
   })
 })

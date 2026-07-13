@@ -10,6 +10,10 @@ export async function listCheckInsForHabit(habitId: string): Promise<CheckIn[]> 
   return (await getDB()).getAllFromIndex('checkins', 'habitId', habitId)
 }
 
+export async function listCheckInsForDate(date: string): Promise<CheckIn[]> {
+  return (await getDB()).getAllFromIndex('checkins', 'date', date)
+}
+
 export async function listCheckInsForHabitInRange(
   habitId: string,
   startDate: string,

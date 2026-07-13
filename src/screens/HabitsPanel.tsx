@@ -1,13 +1,6 @@
 import { useState } from 'react'
 import { archiveHabit, createHabit, deleteHabit, type Habit, type HabitFrequency, type System } from '../db'
-
-const WEEKDAY_LABELS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
-
-function describeFrequency(frequency: HabitFrequency): string {
-  if (frequency.type === 'daily') return 'daily'
-  if (frequency.type === 'days') return (frequency.days ?? []).map((d) => WEEKDAY_LABELS[d]).join('/')
-  return `${frequency.count ?? 0}x/week`
-}
+import { describeFrequency, WEEKDAY_LABELS } from '../lib/habit'
 
 export function HabitsPanel({
   habits,

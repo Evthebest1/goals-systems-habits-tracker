@@ -1,0 +1,21 @@
+@import "tailwindcss";
+
+@theme {
+  --color-cream: #FAF6F0;
+  --color-surface: #FFFDFB;
+  --color-sand: #F0E6D8;
+  --color-terracotta: #C96F4A;
+  --color-sage: #8FA687;
+  --color-charcoal: #3A332C;
+  --color-muted: #8A7F72;
+
+  --font-heading: "Fredoka", "Quicksand", system-ui, sans-serif;
+  --font-sans: "Inter", system-ui, sans-serif;
+}
+
+body {
+  margin: 0;
+  background: var(--color-cream);
+  color: var(--color-charcoal);
+  font-family: var(--font-sans);
+}

@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect, useState } from 'react'
 import { listGoals, listHabits, listSystems, purgeOldProposals } from './db'
+import { syncPushSummary } from './push/client'
 import { useAsyncList } from './hooks/useAsyncList'
 import { TodayScreen } from './screens/TodayScreen'
 import { GoalsScreen } from './screens/GoalsScreen'
@@ -26,6 +27,10 @@ function App() {
   useEffect(() => {
     purgeOldProposals()
   }, [])
+
+  useEffect(() => {
+    if (!habitsList.loading) syncPushSummary(habitsList.items)
+  }, [habitsList.loading, habitsList.items])
 
   if (goalsList.loading || systemsList.loading || habitsList.loading) {
     return (

@@ -1,0 +1,23 @@
+import type { IncomingMessage, ServerResponse } from 'node:http'
+import { readJsonBody } from './_lib/readJsonBody'
+import { kvSet } from '../src/server/kv'
+
+const SUMMARY_KEY = 'push:summary'
+
+export default async function handler(req: IncomingMessage, res: ServerResponse) {
+  if (req.method !== 'POST') {
+    res.writeHead(405, { 'Content-Type': 'application/json' })
+    res.end(JSON.stringify({ error: 'Method not allowed' }))
+    return
+  }
+
+  try {
+    const summary = await readJsonBody(req)
+    await kvSet(SUMMARY_KEY, summary)
+    res.writeHead(200, { 'Content-Type': 'application/json' })
+    res.end(JSON.stringify({ ok: true }))
+  } catch (err) {
+    res.writeHead(500, { 'Content-Type': 'application/json' })
+    res.end(JSON.stringify({ error: 'Failed to store summary', detail: String(err) }))
+  }
+}

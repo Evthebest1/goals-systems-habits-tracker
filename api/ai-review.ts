@@ -1,13 +1,7 @@
 import type { IncomingMessage, ServerResponse } from 'node:http'
 import { generateProposals } from '../src/server/generateProposals'
 import type { ReviewContext } from '../src/ai/types'
-
-async function readJsonBody(req: IncomingMessage): Promise<unknown> {
-  const chunks: Buffer[] = []
-  for await (const chunk of req) chunks.push(chunk as Buffer)
-  const raw = Buffer.concat(chunks).toString('utf-8')
-  return raw ? JSON.parse(raw) : {}
-}
+import { readJsonBody } from './_lib/readJsonBody'
 
 export default async function handler(req: IncomingMessage, res: ServerResponse) {
   if (req.method !== 'POST') {

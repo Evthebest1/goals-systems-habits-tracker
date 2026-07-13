@@ -3,8 +3,9 @@ import type { Goal, Habit, System } from '../db'
 import { GoalsPanel } from './GoalsPanel'
 import { SystemsPanel } from './SystemsPanel'
 import { HabitsPanel } from './HabitsPanel'
+import { NotificationsPanel } from './NotificationsPanel'
 
-const SECTIONS = ['goals', 'systems', 'habits'] as const
+const SECTIONS = ['goals', 'systems', 'habits', 'notifications'] as const
 type Section = (typeof SECTIONS)[number]
 
 export function ManageScreen({
@@ -42,6 +43,7 @@ export function ManageScreen({
       )}
       {section === 'systems' && <SystemsPanel systems={systems} habits={habits} onChange={onChange} />}
       {section === 'habits' && <HabitsPanel habits={habits} systems={systems} onChange={onChange} />}
+      {section === 'notifications' && <NotificationsPanel />}
     </section>
   )
 }

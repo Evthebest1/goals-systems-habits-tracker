@@ -37,6 +37,29 @@ export function completedInWeek(checkIns: CheckIn[], weekStart: Date): number {
 }
 
 /**
+ * True if skipping today would make it mathematically impossible to still
+ * hit this week's forgiving threshold (expected - 1) using the remaining
+ * days — i.e. today is the last chance to keep this week's streak alive.
+ */
+export function isAtRiskToday(
+  frequency: HabitFrequency,
+  checkIns: CheckIn[],
+  today: Date = new Date(),
+): boolean {
+  const expected = expectedPerWeek(frequency)
+  if (expected <= 0) return false
+
+  const todayStr = toISODate(today)
+  if (checkIns.some((c) => c.date === todayStr && c.completed)) return false
+
+  const weekStart = startOfWeek(today)
+  const completedSoFar = completedInWeek(checkIns, weekStart)
+  const dayIndex = (today.getDay() + 6) % 7 // Monday = 0
+  const daysRemainingAfterToday = 6 - dayIndex
+  return completedSoFar + daysRemainingAfterToday < expected - 1
+}
+
+/**
  * Forgiving streak, counted in weeks: a week keeps the streak alive as long as
  * the habit is missed at most once against its expected weekly count. The
  * current (in-progress) week only extends the streak if already met — it

@@ -1,6 +1,6 @@
 import type { IncomingMessage, ServerResponse } from 'node:http'
 import webpush from 'web-push'
-import { kvGet, kvSet } from '../src/server/kv'
+import { kvGet, kvSet } from '../src/server/kv.js'
 import type { PushSummary } from '../src/push/summary'
 
 const SUBSCRIPTION_KEY = 'push:subscription'

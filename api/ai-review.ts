@@ -1,7 +1,7 @@
 import type { IncomingMessage, ServerResponse } from 'node:http'
-import { generateProposals } from '../src/server/generateProposals'
+import { generateProposals } from '../src/server/generateProposals.js'
 import type { ReviewContext } from '../src/ai/types'
-import { readJsonBody } from './_lib/readJsonBody'
+import { readJsonBody } from './_lib/readJsonBody.js'
 
 export default async function handler(req: IncomingMessage, res: ServerResponse) {
   if (req.method !== 'POST') {

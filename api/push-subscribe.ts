@@ -1,6 +1,6 @@
 import type { IncomingMessage, ServerResponse } from 'node:http'
-import { readJsonBody } from './_lib/readJsonBody'
-import { kvSet } from '../src/server/kv'
+import { readJsonBody } from './_lib/readJsonBody.js'
+import { kvSet } from '../src/server/kv.js'
 
 const SUBSCRIPTION_KEY = 'push:subscription'
 

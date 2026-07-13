@@ -42,7 +42,7 @@ function App() {
 
   return (
     <main className="min-h-svh bg-cream pb-24">
-      <div className="mx-auto max-w-xl px-4 pt-6">
+      <div className="mx-auto max-w-xl px-4 pt-[calc(1.5rem+env(safe-area-inset-top))]">
         {tab === 'today' && <TodayScreen habits={habitsList.items} systems={systemsList.items} />}
         {tab === 'goals' && (
           <GoalsScreen goals={goalsList.items} systems={systemsList.items} habits={habitsList.items} />
@@ -70,7 +70,7 @@ function App() {
         )}
       </div>
 
-      <nav className="fixed inset-x-0 bottom-0 flex justify-around border-t border-sand bg-surface py-2">
+      <nav className="fixed inset-x-0 bottom-0 flex justify-around border-t border-sand bg-surface pt-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))]">
         {TABS.map((t) => (
           <button
             key={t}

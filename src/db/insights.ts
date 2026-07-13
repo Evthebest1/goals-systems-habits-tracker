@@ -1,4 +1,4 @@
-import { addDays, toISODate } from './streaks'
+import { addDays, completedInWeek, expectedPerWeek, startOfWeek, toISODate } from './streaks'
 import type { CheckIn, Habit } from './types'
 
 export interface DayOfWeekStat {
@@ -106,3 +106,34 @@ export function weeklyDigest(
 }
 
 export const WEEKDAY_NAMES = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
+
+export interface WeeklyTrendPoint {
+  weekStart: string
+  rate: number | null
+}
+
+/** Average completion rate across the given habits, one point per week, oldest first. */
+export function weeklyTrend(
+  habits: Habit[],
+  checkInsByHabitId: Map<string, CheckIn[]>,
+  weeksBack = 8,
+  today: Date = new Date(),
+): WeeklyTrendPoint[] {
+  const currentWeekStart = startOfWeek(today)
+  const points: WeeklyTrendPoint[] = []
+  for (let i = weeksBack - 1; i >= 0; i--) {
+    const weekStart = addDays(currentWeekStart, -7 * i)
+    const rates = habits
+      .map((h) => {
+        const expected = expectedPerWeek(h.frequency)
+        if (expected <= 0) return null
+        return Math.min(1, completedInWeek(checkInsByHabitId.get(h.id) ?? [], weekStart) / expected)
+      })
+      .filter((r): r is number => r !== null)
+    points.push({
+      weekStart: toISODate(weekStart),
+      rate: rates.length > 0 ? rates.reduce((sum, r) => sum + r, 0) / rates.length : null,
+    })
+  }
+  return points
+}

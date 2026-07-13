@@ -6,6 +6,7 @@ import {
   heatmapAggregate,
   heatmapForHabit,
   weeklyDigest,
+  weeklyTrend,
 } from './insights'
 import type { CheckIn, Habit } from './types'
 
@@ -120,5 +121,28 @@ describe('weeklyDigest', () => {
     expect(digest.completedCount).toBe(1)
     expect(digest.completionRate).toBe(0.5)
     expect(digest.avgMood).toBe(3)
+  })
+})
+
+describe('weeklyTrend', () => {
+  it('reports one point per week, oldest first, averaged across habits', () => {
+    const daily = makeHabit({ id: 'daily', frequency: { type: 'daily' } })
+    const today = new Date('2026-07-13T12:00:00') // Monday, start of the current week
+    // this week (Mon 13 - Sun 19): fully completed (7/7); no data for prior weeks
+    const checkIns = Array.from({ length: 7 }, (_, i) =>
+      makeCheckIn({ habitId: 'daily', date: `2026-07-${String(13 + i).padStart(2, '0')}`, completed: true }),
+    )
+    const checkInsByHabitId = new Map([['daily', checkIns]])
+    const points = weeklyTrend([daily], checkInsByHabitId, 3, today)
+    expect(points).toHaveLength(3)
+    expect(points[2].rate).toBe(1)
+    expect(points[0].rate).toBe(0)
+    expect(points[0].weekStart < points[2].weekStart).toBe(true)
+  })
+
+  it('skips habits with no expected occurrences and reports null when nobody has data', () => {
+    const habit = makeHabit({ frequency: { type: 'count', count: 0 } })
+    const points = weeklyTrend([habit], new Map(), 1)
+    expect(points[0].rate).toBeNull()
   })
 })

@@ -6,8 +6,12 @@ import {
   heatmapAggregate,
   WEEKDAY_NAMES,
   weeklyDigest,
+  weeklyTrend,
   type Habit,
 } from '../db'
+import { DayOfWeekChart } from '../components/charts/DayOfWeekChart'
+import { MoodByHabitChart } from '../components/charts/MoodByHabitChart'
+import { WeeklyTrendChart } from '../components/charts/WeeklyTrendChart'
 import { useCheckInsByHabitId } from '../hooks/useCheckInsByHabitId'
 import { toISODate } from '../lib/date'
 
@@ -27,6 +31,7 @@ export function InsightsScreen({ habits }: { habits: Habit[] }) {
   const { best, worst } = bestWorstDay(dayStats)
   const moodByHabit = averageMoodByHabit(activeHabits, checkInsByHabitId)
   const heatmap = heatmapAggregate(activeHabits, checkInsByHabitId)
+  const trend = weeklyTrend(activeHabits, checkInsByHabitId)
 
   const today = new Date()
   const heatmapDates = Array.from({ length: HEATMAP_DAYS }, (_, i) => toISODate(addDays(today, i - HEATMAP_DAYS + 1)))
@@ -46,36 +51,18 @@ export function InsightsScreen({ habits }: { habits: Habit[] }) {
       </div>
 
       <div className="rounded-2xl bg-surface p-4 shadow-sm">
-        <h3 className="mb-3 font-heading text-lg text-charcoal">By day of week</h3>
-        <div className="flex flex-col gap-1.5">
-          {dayStats.map((stat) => (
-            <div key={stat.day} className="flex items-center gap-2 text-sm">
-              <span className="w-8 text-muted">{WEEKDAY_NAMES[stat.day]}</span>
-              <div className="h-2 flex-1 rounded-full bg-sand">
-                <div
-                  className="h-2 rounded-full bg-terracotta"
-                  style={{ width: `${(stat.rate ?? 0) * 100}%` }}
-                />
-              </div>
-              <span className="w-10 text-right text-muted">{stat.rate !== null ? `${Math.round(stat.rate * 100)}%` : '—'}</span>
-            </div>
-          ))}
-        </div>
+        <h3 className="mb-1 font-heading text-lg text-charcoal">Weekly trend</h3>
+        <WeeklyTrendChart points={trend} />
       </div>
 
       <div className="rounded-2xl bg-surface p-4 shadow-sm">
-        <h3 className="mb-3 font-heading text-lg text-charcoal">Mood by habit</h3>
-        <div className="flex flex-col gap-1.5 text-sm">
-          {activeHabits.map((habit) => {
-            const mood = moodByHabit.get(habit.id) ?? null
-            return (
-              <div key={habit.id} className="flex justify-between">
-                <span className="text-charcoal">{habit.name}</span>
-                <span className="text-muted">{mood !== null ? `${mood.toFixed(1)} / 5` : 'no data'}</span>
-              </div>
-            )
-          })}
-        </div>
+        <h3 className="mb-1 font-heading text-lg text-charcoal">By day of week</h3>
+        <DayOfWeekChart stats={dayStats} />
+      </div>
+
+      <div className="rounded-2xl bg-surface p-4 shadow-sm">
+        <h3 className="mb-1 font-heading text-lg text-charcoal">Mood by habit</h3>
+        <MoodByHabitChart habits={activeHabits} moodByHabit={moodByHabit} />
       </div>
 
       <div className="rounded-2xl bg-surface p-4 shadow-sm">

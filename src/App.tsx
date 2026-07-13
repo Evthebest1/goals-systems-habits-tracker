@@ -1,11 +1,14 @@
-import { useState } from 'react'
+import { lazy, Suspense, useState } from 'react'
 import { listGoals, listHabits, listSystems } from './db'
 import { useAsyncList } from './hooks/useAsyncList'
 import { TodayScreen } from './screens/TodayScreen'
 import { GoalsScreen } from './screens/GoalsScreen'
-import { InsightsScreen } from './screens/InsightsScreen'
 import { ReviewScreen } from './screens/ReviewScreen'
 import { ManageScreen } from './screens/ManageScreen'
+
+// Recharts is the single heaviest dependency in the app — keep it out of the
+// initial bundle since Insights isn't the landing screen.
+const InsightsScreen = lazy(() => import('./screens/InsightsScreen').then((m) => ({ default: m.InsightsScreen })))
 
 const TABS = ['today', 'goals', 'insights', 'review', 'manage'] as const
 type Tab = (typeof TABS)[number]
@@ -35,7 +38,11 @@ function App() {
         {tab === 'goals' && (
           <GoalsScreen goals={goalsList.items} systems={systemsList.items} habits={habitsList.items} />
         )}
-        {tab === 'insights' && <InsightsScreen habits={habitsList.items} />}
+        {tab === 'insights' && (
+          <Suspense fallback={<p className="text-center text-muted">Loading insights…</p>}>
+            <InsightsScreen habits={habitsList.items} />
+          </Suspense>
+        )}
         {tab === 'review' && <ReviewScreen />}
         {tab === 'manage' && (
           <ManageScreen

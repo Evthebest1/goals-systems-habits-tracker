@@ -35,7 +35,7 @@ function App() {
         {tab === 'goals' && (
           <GoalsScreen goals={goalsList.items} systems={systemsList.items} habits={habitsList.items} />
         )}
-        {tab === 'insights' && <InsightsScreen />}
+        {tab === 'insights' && <InsightsScreen habits={habitsList.items} />}
         {tab === 'review' && <ReviewScreen />}
         {tab === 'manage' && (
           <ManageScreen

@@ -1,4 +1,7 @@
+import { toISODate } from '../lib/date'
 import type { CheckIn, HabitFrequency } from './types'
+
+export { toISODate }
 
 const DAY_MS = 24 * 60 * 60 * 1000
 
@@ -14,10 +17,6 @@ export function startOfWeek(date: Date): Date {
 
 export function addDays(date: Date, days: number): Date {
   return new Date(date.getTime() + days * DAY_MS)
-}
-
-function toISODate(date: Date): string {
-  return date.toISOString().slice(0, 10)
 }
 
 export function expectedPerWeek(frequency: HabitFrequency): number {

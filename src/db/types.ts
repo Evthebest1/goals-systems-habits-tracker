@@ -69,3 +69,10 @@ export interface AIProposal {
   status: ProposalStatus
   createdAt: string
 }
+
+export interface AuthRecord {
+  id: 'singleton'
+  salt: string
+  hash: string
+  createdAt: string
+}

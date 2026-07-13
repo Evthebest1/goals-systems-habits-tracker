@@ -9,9 +9,11 @@
     "lint": "oxlint",
     "preview": "vite preview",
     "verify:db": "tsx src/db/verify.ts",
+    "verify:ai-review": "tsx --env-file=.env.local scripts/verify-ai-review.ts",
     "test": "vitest run"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^0.111.0",
     "@fontsource/fredoka": "^5.2.10",
     "@fontsource/inter": "^5.2.8",
     "idb": "^8.0.3",

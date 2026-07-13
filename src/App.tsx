@@ -1,5 +1,5 @@
-import { lazy, Suspense, useState } from 'react'
-import { listGoals, listHabits, listSystems } from './db'
+import { lazy, Suspense, useEffect, useState } from 'react'
+import { listGoals, listHabits, listSystems, purgeOldProposals } from './db'
 import { useAsyncList } from './hooks/useAsyncList'
 import { TodayScreen } from './screens/TodayScreen'
 import { GoalsScreen } from './screens/GoalsScreen'
@@ -23,6 +23,10 @@ function App() {
     await Promise.all([goalsList.refresh(), systemsList.refresh(), habitsList.refresh()])
   }
 
+  useEffect(() => {
+    purgeOldProposals()
+  }, [])
+
   if (goalsList.loading || systemsList.loading || habitsList.loading) {
     return (
       <main className="flex min-h-svh items-center justify-center bg-cream">
@@ -43,7 +47,14 @@ function App() {
             <InsightsScreen habits={habitsList.items} />
           </Suspense>
         )}
-        {tab === 'review' && <ReviewScreen />}
+        {tab === 'review' && (
+          <ReviewScreen
+            goals={goalsList.items}
+            systems={systemsList.items}
+            habits={habitsList.items}
+            onChange={refreshAll}
+          />
+        )}
         {tab === 'manage' && (
           <ManageScreen
             goals={goalsList.items}

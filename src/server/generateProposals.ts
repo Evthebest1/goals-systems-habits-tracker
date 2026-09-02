@@ -28,7 +28,18 @@ Payload shapes:
 
 If nothing meaningfully needs to change, return an empty array. Never propose more than 4 items.`
 
+// Master off switch for anything that spends Anthropic API tokens.
+// Off unless AI_ENABLED is exactly 'true', so an unset/missing env var costs nothing.
+export const AI_OFF_MESSAGE =
+  'AI review is turned off. Set AI_ENABLED=true to re-enable it.'
+
+export function aiEnabled(): boolean {
+  return process.env.AI_ENABLED === 'true'
+}
+
 export async function generateProposals(context: ReviewContext): Promise<unknown[]> {
+  if (!aiEnabled()) throw new Error(AI_OFF_MESSAGE)
+
   const apiKey = process.env.ANTHROPIC_API_KEY
   if (!apiKey) throw new Error('ANTHROPIC_API_KEY is not set')
 
